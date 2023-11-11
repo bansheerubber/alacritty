@@ -919,10 +919,32 @@ impl<'a, N: Notify + 'a, T: EventListener> input::ActionContext<T> for ActionCon
     }
 
     fn change_font_size(&mut self, delta: f32) {
-        // Round to pick integral px steps, since fonts look better on them.
-        let new_size = self.display.font_size.as_px().round() + delta;
-        self.display.font_size = FontSize::from_px(new_size);
-        let font = self.config.font.clone().with_size(self.display.font_size);
+        let size = (*self.font_size + delta).as_f32_pts();
+        let sizes_available = [9, 10, 11, 13, 16];
+        let mut real_size = -1;
+        for &s in sizes_available.iter() {
+            if size < s as f32 {
+                if delta > 0. {
+                    real_size = s;
+                }
+                break;
+            }
+
+            if delta < 0. {
+                real_size = s;
+            }
+        }
+
+        if real_size == -1 {
+            if delta < 0. {
+                real_size = sizes_available[0];
+            } else {
+                real_size = sizes_available[sizes_available.len() - 1];
+            }
+        }
+
+        *self.font_size = Size::new(real_size as f32);
+        let font = self.config.font.clone().with_size(*self.font_size);
         self.display.pending_update.set_font(font);
     }
 
