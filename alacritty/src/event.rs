@@ -920,7 +920,7 @@ impl<'a, N: Notify + 'a, T: EventListener> input::ActionContext<T> for ActionCon
 
     fn change_font_size(&mut self, delta: f32) {
         let size = (*self.font_size + delta).as_f32_pts();
-        let sizes_available = [9, 10, 11, 13, 16];
+        let sizes_available = [9, 10, 11, 13, 16, 22, 30];
         let mut real_size = -1;
         for &s in sizes_available.iter() {
             if size < s as f32 {
