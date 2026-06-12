@@ -919,7 +919,7 @@ impl<'a, N: Notify + 'a, T: EventListener> input::ActionContext<T> for ActionCon
     }
 
     fn change_font_size(&mut self, delta: f32) {
-        let size = (*self.font_size + delta).as_f32_pts();
+        let size = self.display.font_size.as_pt() + delta;
         let sizes_available = [9, 10, 11, 13, 16, 22, 30];
         let mut real_size = -1;
         for &s in sizes_available.iter() {
@@ -943,8 +943,8 @@ impl<'a, N: Notify + 'a, T: EventListener> input::ActionContext<T> for ActionCon
             }
         }
 
-        *self.font_size = Size::new(real_size as f32);
-        let font = self.config.font.clone().with_size(*self.font_size);
+        self.display.font_size = FontSize::new(real_size as f32);
+        let font = self.config.font.clone().with_size(self.display.font_size);
         self.display.pending_update.set_font(font);
     }
 
